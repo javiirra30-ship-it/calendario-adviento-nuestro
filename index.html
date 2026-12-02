@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para ti ❤️ - Calendario de Adviento</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body {
+      background: linear-gradient(180deg, #1a0b2e 0%, #3b185f 100%);
+      color: #fff;
+      min-height: 100vh;
+      padding: 20px 15px 40px;
+      text-align: center;
+    }
+    h1 { font-size: 1.6rem; margin-bottom: 8px; }
+    p.sub { font-size: 0.95rem; opacity: 0.85; margin-bottom: 20px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .door {
+      aspect-ratio: 1 / 1;
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .door:active { transform: scale(0.95); }
+    .door.opened {
+      background: #e94560;
+      border-color: #ff8fa3;
+    }
+    /* Ventana emergente */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 10;
+    }
+    .modal.active { display: flex; }
+    .card {
+      background: #fff;
+      color: #222;
+      border-radius: 18px;
+      padding: 24px 20px;
+      max-width: 360px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .card h2 { color: #e94560; margin-bottom: 12px; }
+    .card p { line-height: 1.5; margin-bottom: 16px; font-size: 1rem; }
+    .card img { width: 100%; border-radius: 12px; margin-bottom: 14px; }
+    .btn {
+      display: inline-block;
+      background: #e94560;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+      margin: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎄 24 días contigo ❤️</h1>
+  <p class="sub">Abre una ventanita cada día de diciembre</p>
+
+  <div class="grid" id="calendar"></div>
+
+  <div class="modal" id="modal">
+    <div class="card">
+      <h2 id="modalTitle">Día 1</h2>
+      <div id="modalContent"></div>
+      <button class="btn" onclick="closeModal()">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    // AQUÍ PERSONALIZAS TUS 24 SORPRESAS
+    const sorpresas = {
+      1: { texto: "¡Empezamos diciembre! Hoy te debo un abrazo gigante y un café juntos. ☕❤️" },
+      2: { texto: "Esta canción siempre me hace pensar en ti:", link: "https://open.spotify.com", linkTexto: "Escuchar canción 🎵" },
+      3: { texto: "Vale por elegir la película de hoy sin discutir. 🍿" },
+      4: { texto: "Me encanta tu sonrisa cuando te ríes de verdad. Gracias por este año." },
+      // Completa del 5 al 24 siguiendo el mismo formato:
+      5: { texto: "Sorpresa del día 5..." },
+      6: { texto: "Sorpresa del día 6..." },
+      7: { texto: "Sorpresa del día 7..." },
+      8: { texto: "Sorpresa del día 8..." },
+      9: { texto: "Sorpresa del día 9..." },
+      10: { texto: "Sorpresa del día 10..." },
+      11: { texto: "Sorpresa del día 11..." },
+      12: { texto: "Sorpresa del día 12..." },
+      13: { texto: "Sorpresa del día 13..." },
+      14: { texto: "Sorpresa del día 14..." },
+      15: { texto: "Sorpresa del día 15..." },
+      16: { texto: "Sorpresa del día 16..." },
+      17: { texto: "Sorpresa del día 17..." },
+      18: { texto: "Sorpresa del día 18..." },
+      19: { texto: "Sorpresa del día 19..." },
+      20: { texto: "Sorpresa del día 20..." },
+      21: { texto: "Sorpresa del día 21..." },
+      22: { texto: "Sorpresa del día 22..." },
+      23: { texto: "Sorpresa del día 23..." },
+      24: { texto: "¡Feliz Navidad, mi amor! Gracias por hacer cada día especial. 🎁❤️" }
+    };
+
+    const grid = document.getElementById("calendar");
+    const openedDays = JSON.parse(localStorage.getItem("openedDays") || "[]");
+
+    for (let day = 1; day <= 24; day++) {
+      const door = document.createElement("div");
+      door.className = "door" + (openedDays.includes(day) ? " opened" : "");
+      door.textContent = day;
+      door.onclick = () => openDay(day, door);
+      grid.appendChild(door);
+    }
+
+    function openDay(day, doorEl) {
+      // Si quieres bloquear días futuros automáticamente, descomenta estas 4 líneas:
+      // const hoy = new Date().getDate();
+      // if (day > hoy) { alert("¡Todavía no! Espera al día " + day + " 😉"); return; }
+
+      if (!openedDays.includes(day)) {
+        openedDays.push(day);
+        localStorage.setItem("openedDays", JSON.stringify(openedDays));
+        doorEl.classList.add("opened");
+      }
+
+      const data = sorpresas[day] || { texto: "¡Feliz día " + day + "!" };
+      document.getElementById("modalTitle").textContent = "Día " + day;
+
+      let html = `<p>${data.texto}</p>`;
+      if (data.imagen) html += `<img src="${data.imagen}" alt="Recuerdo">`;
+      if (data.link) html += `<a class="btn" href="${data.link}" target="_blank">${data.linkTexto || "Abrir sorpresa"}</a>`;
+
+      document.getElementById("modalContent").innerHTML = html;
+      document.getElementById("modal").classList.add("active");
+    }
+
+    function closeModal() {
+      document.getElementById("modal").classList.remove("active");
+    }
+  </script>
+</body>
+</html>
